@@ -50,7 +50,7 @@
         <PackageReference Include="Soenneker.Email.Senders.Abstract" Version="11.0.236" />
         <PackageReference Include="Soenneker.Extensions.Dtos.Email" Version="11.0.534" />
         <PackageReference Include="Soenneker.Utils.Json" Version="11.0.2801" />
-        <PackageReference Include="Soenneker.Utils.Template" Version="11.0.474" />
+        <PackageReference Include="Soenneker.Utils.Template" Version="11.0.475" />
         <PackageReference Include="Soenneker.Extensions.Dictionaries.StringString" Version="11.0.45" />
     </ItemGroup>
     <ItemGroup>
