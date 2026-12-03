@@ -46,15 +46,15 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Email.Mime" Version="11.0.655" />
-        <PackageReference Include="Soenneker.Email.Senders.Abstract" Version="11.0.247" />
-        <PackageReference Include="Soenneker.Extensions.Dtos.Email" Version="11.0.548" />
-        <PackageReference Include="Soenneker.Utils.Json" Version="11.0.2820" />
-        <PackageReference Include="Soenneker.Utils.Template" Version="11.0.486" />
+        <PackageReference Include="Soenneker.Email.Mime" Version="11.0.657" />
+        <PackageReference Include="Soenneker.Email.Senders.Abstract" Version="11.0.249" />
+        <PackageReference Include="Soenneker.Extensions.Dtos.Email" Version="11.0.549" />
+        <PackageReference Include="Soenneker.Utils.Json" Version="11.0.2821" />
+        <PackageReference Include="Soenneker.Utils.Template" Version="11.0.487" />
         <PackageReference Include="Soenneker.Extensions.Dictionaries.StringString" Version="11.0.47" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Soenneker.Extensions.Enumerable.String" Version="11.0.1540" />
+        <PackageReference Include="Soenneker.Extensions.Enumerable.String" Version="11.0.1541" />
     </ItemGroup>
     <ItemGroup>
         <InternalsVisibleTo Include="Soenneker.Email.Sender.Tests" />
