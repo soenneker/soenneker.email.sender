@@ -54,7 +54,7 @@
         <PackageReference Include="Soenneker.Extensions.Dictionaries.StringString" Version="11.0.47" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Soenneker.Extensions.Enumerable.String" Version="11.0.1546" />
+        <PackageReference Include="Soenneker.Extensions.Enumerable.String" Version="11.0.1547" />
     </ItemGroup>
     <ItemGroup>
         <InternalsVisibleTo Include="Soenneker.Email.Sender.Tests" />
