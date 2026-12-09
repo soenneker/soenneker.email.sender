@@ -46,11 +46,11 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Email.Mime" Version="11.0.664" />
+        <PackageReference Include="Soenneker.Email.Mime" Version="11.0.665" />
         <PackageReference Include="Soenneker.Email.Senders.Abstract" Version="11.0.255" />
         <PackageReference Include="Soenneker.Extensions.Dtos.Email" Version="11.0.559" />
-        <PackageReference Include="Soenneker.Utils.Json" Version="11.0.2830" />
-        <PackageReference Include="Soenneker.Utils.Template" Version="11.0.492" />
+        <PackageReference Include="Soenneker.Utils.Json" Version="11.0.2831" />
+        <PackageReference Include="Soenneker.Utils.Template" Version="11.0.493" />
         <PackageReference Include="Soenneker.Extensions.Dictionaries.StringString" Version="11.0.47" />
     </ItemGroup>
     <ItemGroup>
