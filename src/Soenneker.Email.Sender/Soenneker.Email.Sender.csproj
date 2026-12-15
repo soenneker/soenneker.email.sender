@@ -46,7 +46,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Email.Mime" Version="11.0.688" />
+        <PackageReference Include="Soenneker.Email.Mime" Version="11.0.690" />
         <PackageReference Include="Soenneker.Email.Senders.Abstract" Version="11.0.267" />
         <PackageReference Include="Soenneker.Extensions.Dtos.Email" Version="11.0.577" />
         <PackageReference Include="Soenneker.Utils.Json" Version="11.0.2866" />
