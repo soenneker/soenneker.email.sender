@@ -4,7 +4,6 @@ using Soenneker.Dtos.Email;
 using Soenneker.Email.Mime.Abstract;
 using Soenneker.Email.Senders.Abstract;
 using Soenneker.Extensions.Configuration;
-using Soenneker.Extensions.Dictionaries.StringString;
 using Soenneker.Extensions.Dtos.Email;
 using Soenneker.Extensions.Enumerable.String;
 using Soenneker.Extensions.Task;
@@ -158,21 +157,9 @@ public sealed class EmailSender : IEmailSender
         // Only build content path when needed
         string? contentFilePath = message.ContentFileName is null ? null : ResolveResourceFile(_contentsRoot, message.ContentFileName, "content");
 
-        // Avoid allocating an empty dictionary twice; pre-size a bit since we add "subject".
-        Dictionary<string, object> tokens;
-        if (message.Tokens is null)
-        {
-            tokens = new Dictionary<string, object>(capacity: 1);
-        }
-        else
-        {
-            tokens = message.Tokens.ToObjectDictionary();
-
-            // If ToObjectDictionary might create a tight dictionary, adding capacity here is usually not worth it,
-            // but if you control it, consider over-allocating by +1 when constructing inside that method.
-        }
-
-        // Use indexer to overwrite rather than throw if already present (safer + avoids exception path)
+        Dictionary<string, object> tokens = message.Tokens is null
+            ? new Dictionary<string, object>(capacity: 1)
+            : CopyTokens(message.Tokens);
         tokens["subject"] = message.Subject;
 
         string renderedBody = contentFilePath is not null
@@ -194,6 +181,20 @@ public sealed class EmailSender : IEmailSender
             Format = message.Format,
             Priority = message.Priority
         };
+    }
+
+    private static Dictionary<string, object> CopyTokens(Dictionary<string, string> source)
+    {
+        // The smallest dictionary already has room for three entries.
+        int capacity = source.Count;
+        if (capacity >= 3 && !source.ContainsKey("subject"))
+            capacity++;
+
+        var tokens = new Dictionary<string, object>(capacity, source.Comparer);
+        foreach (KeyValuePair<string, string> token in source)
+            tokens.Add(token.Key, token.Value);
+
+        return tokens;
     }
 
     private static string ResolveResourceFile(string fullRoot, string relativePath, string description)
