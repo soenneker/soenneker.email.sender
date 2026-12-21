@@ -23,6 +23,18 @@ namespace Soenneker.Email.Sender;
 /// <inheritdoc cref="IEmailSender" />
 public sealed class EmailSender : IEmailSender
 {
+    private static readonly Action<ILogger, string, int, Exception?> _logBuilding =
+        LoggerMessage.Define<string, int>(LogLevel.Information, default, "Building and sending email (Subject: {Subject}) to {RecipientCount} recipient(s)",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string, string, Exception?> _logSending =
+        LoggerMessage.Define<string, string>(LogLevel.Debug, default, "Sending MIME message (Subject: {Subject}) to {ToList}",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
+    private static readonly Action<ILogger, string, int, Exception?> _logSent =
+        LoggerMessage.Define<string, int>(LogLevel.Information, default, "Email (Subject: {Subject}) successfully sent to {RecipientCount} recipient(s)",
+            new LogDefineOptions { SkipEnabledCheck = true });
+
     private readonly bool _enabled;
     private readonly bool _smtpEnabled;
     private readonly ILogger<EmailSender> _logger;
@@ -35,8 +47,10 @@ public sealed class EmailSender : IEmailSender
     private readonly string _defaultName;
 
     // Cache common roots (avoids repeated Path.Combine chains + repeated BaseDirectory lookups)
-    private readonly string _templatesRoot;
-    private readonly string _contentsRoot;
+    private static readonly string _resourcesRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "LocalResources", "Email"));
+    private static readonly string _templatesRoot = Path.Combine(_resourcesRoot, "Templates") + Path.DirectorySeparatorChar;
+    private static readonly string _contentsRoot = Path.Combine(_resourcesRoot, "Contents") + Path.DirectorySeparatorChar;
+    private static readonly string _defaultTemplatePath = Path.Combine(_templatesRoot, _defaultTemplate);
 
     public EmailSender(IConfiguration configuration, ILogger<EmailSender> logger, IMimeUtil mimeUtil, ITemplateUtil templateUtil)
     {
@@ -48,11 +62,6 @@ public sealed class EmailSender : IEmailSender
         _smtpEnabled = bool.Parse(configuration.GetStringStrict("Smtp:Enable"));
         _defaultAddress = configuration.GetStringStrict("Email:DefaultAddress");
         _defaultName = configuration.GetStringStrict("Email:DefaultName");
-
-        string baseDir = AppContext.BaseDirectory;
-        string localResources = Path.Combine(baseDir, "LocalResources", "Email");
-        _templatesRoot = Path.Combine(localResources, "Templates");
-        _contentsRoot = Path.Combine(localResources, "Contents");
     }
 
     public async Task<bool> Send(string messageContent, string type, CancellationToken cancellationToken = default)
@@ -86,8 +95,7 @@ public sealed class EmailSender : IEmailSender
 
         if (_logger.IsEnabled(LogLevel.Information))
         {
-            // ToCommaSeparatedString allocates; do it only if needed
-            _logger.LogInformation("Building and sending email (Subject: {Subject}) to {RecipientCount} recipient(s)", message.Subject, message.To.Count);
+            _logBuilding(_logger, message.Subject, message.To.Count, null);
         }
 
         EmailDto emailDto;
@@ -109,7 +117,7 @@ public sealed class EmailSender : IEmailSender
             if (_logger.IsEnabled(LogLevel.Debug))
             {
                 string toList = emailDto.To.ToCommaSeparatedString(true);
-                _logger.LogDebug("Sending MIME message (Subject: {Subject}) to {ToList}", emailDto.Subject, toList);
+                _logSending(_logger, emailDto.Subject, toList, null);
             }
 
             await _mimeUtil.Send(mimeMessage, cancellationToken)
@@ -117,12 +125,11 @@ public sealed class EmailSender : IEmailSender
 
             if (_logger.IsEnabled(LogLevel.Information))
             {
-                _logger.LogInformation("Email (Subject: {Subject}) successfully sent to {RecipientCount} recipient(s)", emailDto.Subject, emailDto.To.Count);
+                _logSent(_logger, emailDto.Subject, emailDto.To.Count, null);
             }
         }
         catch (Exception ex)
         {
-            // Only build ToList when we actually log it
             if (_logger.IsEnabled(LogLevel.Error))
             {
                 _logger.LogError(ex, "SMTP send failed for message (Subject: {Subject}) to {RecipientCount} recipient(s)", emailDto.Subject, emailDto.To.Count);
@@ -144,7 +151,9 @@ public sealed class EmailSender : IEmailSender
         message.Name ??= _defaultName;
         message.Address ??= _defaultAddress;
 
-        string templateFilePath = ResolveResourceFile(_templatesRoot, message.TemplateFileName, "template");
+        string templateFilePath = message.TemplateFileName == _defaultTemplate
+            ? _defaultTemplatePath
+            : ResolveResourceFile(_templatesRoot, message.TemplateFileName, "template");
 
         // Only build content path when needed
         string? contentFilePath = message.ContentFileName is null ? null : ResolveResourceFile(_contentsRoot, message.ContentFileName, "content");
@@ -187,9 +196,8 @@ public sealed class EmailSender : IEmailSender
         };
     }
 
-    private static string ResolveResourceFile(string root, string relativePath, string description)
+    private static string ResolveResourceFile(string fullRoot, string relativePath, string description)
     {
-        string fullRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root)) + Path.DirectorySeparatorChar;
         string fullPath = Path.GetFullPath(Path.Combine(fullRoot, relativePath));
 
         if (!fullPath.StartsWith(fullRoot, StringComparison.OrdinalIgnoreCase))
